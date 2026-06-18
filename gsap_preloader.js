@@ -84,7 +84,11 @@ preloader_time_line.to(box, {
 }, "-=1")
 
 
+.to("#preloader_overplay", {
+  visibility: "hidden",
 
+
+})
 
 
 

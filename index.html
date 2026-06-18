@@ -77,7 +77,7 @@
          #cursor-studio,
          .trail-dot {
          position: fixed;
-         height: 20vw;
+         height: 30vw;
          width: 100%;
 
 
@@ -132,7 +132,7 @@
 
 
 
-<div class="nav-overplay-absolute fixed inset-0 z-30  mix-blend-difference flex items-center justify-center">
+<div class="nav-overplay-absolute fixed inset-0 z-30  mix-blend-difference flex items-center justify-center hidden">
 <div class="nav-overplay  inset-0 z-30 bg-[#C6C6CE]     h-[calc(400*var(--vw))] w-[calc(400*var(--vw))]">
     <div
         class="flex flex-col justify-between h-full 
@@ -151,7 +151,7 @@ gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:te
         </div>
 
         <!-- Menu -->
-        <nav class="flex flex-col items-center text-center gap-4 w-full nav_item_block">
+        <nav class="flex flex-col items-center text-center gap-4 w-full nav_item_block ">
             <div class="overflow-hidden"><a href="#" class="uppercase tracking-[.06em] hover:underline
                               sm:text-[calc(72*var(--vw-sm))] text-left w-full">
                               Studio
@@ -216,7 +216,7 @@ gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:te
             <div class="overflow-hidden">
                <div >
                   <a class="main_link inter-bold hover:underline sm:hidden">En</a>
-<a href="" class="menu-toggle relative block w-[calc(24*var(--vw-sm))] h-[calc(12*var(--vw-sm))] z-50">
+<a href="" class="menu-toggle relative block w-[calc(24*var(--vw-sm))] h-[calc(12*var(--vw-sm))] z-50 hidden sm:block">
     <div class="line-1 absolute left-0 top-0 w-full h-[1px] bg-white"></div>
     <div class="line-2 absolute left-0 top-[6px] w-[50%] h-[1px] bg-white"></div>
 </a>
@@ -266,7 +266,7 @@ gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:te
          </div>
       </div>
       <section id="studio" class="h-screen  md:h-[50vh] place-items-center grid ">
-         <div id="cursor-studio md:d-none z-30"></div>
+         <div id="cursor-studio"></div>
          <div class="text-center z-2 self-end">
             <div  class="text-[calc(63*var(--vw))] md:text-[calc(63*var(--vw-md))] sm:text-[calc(24*var(--vw-sm))] text-white inter-semibol mix-blend-difference self-end we_are">We are architecture studio ROOF.<BR>
                Founded by Le Sauveterre. 
@@ -737,7 +737,7 @@ gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:te
                gsap.set(t.el, {
                  x: t.x,
                  y: t.y,
-                 scale: 1 + i * 0.0044,
+                 scale: 1 + i * 0,
          
                });
              });
@@ -806,7 +806,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     menuTl
+
+   .to(".nav-overplay-absolute", {
+
+        display: "flex"
+        })
         .to(".nav-overplay", {
+
         display: "block",
         scaleY: 1,
 
@@ -842,14 +848,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ease: "power4.out",
          stagger: 0.2,
         })
-
-        .add(() => {
-            document.body.style.overflow = "hidden";
-        }, 0)
-
-        .add(() => {
-            document.body.style.overflow = "auto";
-        }, "end")
 
 
 
@@ -898,6 +896,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+
+
       </script>
    </body>
 </html>
