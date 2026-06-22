@@ -1,913 +1,687 @@
 <!doctype html>
 <html lang="ru">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Tailwind + GSAP + VW/VH Engine</title>
-        <!-- Tailwind CDN -->
-        <script src="https://cdn.tailwindcss.com"></script>
-        <!-- GSAP CDN -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-        <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
-        <link href="https://fonts.googleapis.com/css2?family=BBH+Bartle&display=swap" rel="stylesheet" />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-            rel="stylesheet"
-        />
-
-        <script>
-            tailwind.config = {
-                theme: {
-                    screens: {
-                        xl: { max: "1279px" },
-                        lg: { max: "1023px" },
-                        md: { max: "767px" },
-                        sm: { max: "639px" },
-                    },
-                },
-            };
-        </script>
-
-        <style>
-            :root {
-                --vw: calc(100vw / 1880);
-                --vw-md: calc(100vw / 1024);
-                --vw-sm: calc(100vw / 440);
-            }
-
-            body.no-scroll {
-                overflow: hidden;
-            }
-
-            /*section {
-  opacity: 0;
-  transform: translateY(200px);
-}*/
-
-            .bbh-bartle-regular {
-                font-family: "BBH Bartle", sans-serif;
-                font-weight: 400;
-                font-style: normal;
-            }
-            .inter-regular {
-                font-family: "Inter", sans-serif;
-                font-optical-sizing: auto;
-                font-weight: 400;
-                font-style: normal;
-            }
-            .inter-medium {
-                font-family: "Inter", sans-serif;
-                font-optical-sizing: auto;
-                font-weight: 500;
-                font-style: normal;
-            }
-            .inter-semibol {
-                font-family: "Inter", sans-serif;
-                font-optical-sizing: auto;
-                font-weight: 600;
-                font-style: normal;
-            }
-            .inter-bold {
-                font-family: "Inter", sans-serif;
-                font-optical-sizing: auto;
-                font-weight: 700;
-                font-style: normal;
-            }
-            #studio {
-                cursor: none;
-            }
-            #cursor-studio,
-            .trail-dot {
-                position: fixed;
-                height: 30vh;
-                width: 100%;
-
-                pointer-events: none;
-                left: 0;
-                top: 0;
-                transform: translate(-50%, -50%);
-                opacity: 0;
-            }
-            #cursor-studio {
-                z-index: -1;
-            }
-
-            .trail-dot {
-                z-index: -2;
-                opacity: 0;
-                background: url("images/owner.jpg") no-repeat center/contain;
-                mix-blend-mode: difference;
-            }
-
-            .table_stroke {
-                position: relative;
-            }
-            .preview {
-                position: absolute;
-                top: 0;
-                left: 0;
-                pointer-events: none;
-                opacity: 0;
-                transform: scale(0.98);
-                will-change: transform, opacity;
-            }
-            .preview img {
-                width: 35vh;
-
-                object-fit: cover;
-            }
-
-            #bgVideo {
-                transform-origin: center;
-                will-change: transform;
-            }
-
-            .clients_block div {
-                line-height: 1;
-            }
-        </style>
-    </head>
-    <body class="bg-[#C6C6CE] overflow-x-hidden inter-regular text-black">
-        <div class="cursor"></div>
-
-        <div
-            class="nav-overplay-absolute fixed inset-0 z-30 mix-blend-difference flex items-center justify-center hidden"
-        >
-            <div class="nav-overplay inset-0 z-30 bg-[#C6C6CE] h-[calc(400*var(--vw))] w-[calc(400*var(--vw))]">
-                <div
-                    class="flex flex-col justify-between h-full text-[calc(14*var(--vw))] gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:pt-[calc(20*var(--vw-sm))] sm:mb-[calc(28*var(--vw-md))"
-                >
-                    <!-- Logo -->
-                    <div
-                        class="text-[calc(16*var(--vw))] md:text-[calc(16*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] leading-[calc(18*var(--vw))] md:leading-[calc(18*var(--vw-md))] sm:leading-[calc(12*var(--vw-sm))]"
-                    ></div>
-
-                    <!-- Menu -->
-                    <nav class="flex flex-col items-center text-center gap-4 w-full nav_item_block">
-                        <div class="overflow-hidden">
-                            <a
-                                href="#"
-                                class="uppercase tracking-[.06em] underline hover:no-underline sm:text-[calc(72*var(--vw-sm))] text-left w-full"
-                            >
-                                Studio
-                            </a>
-                        </div>
-
-                        <div class="overflow-hidden">
-                            <a
-                                href="#"
-                                class="uppercase tracking-[.06em] underline hover:no-underline sm:text-[calc(72*var(--vw-sm))]"
-                            >
-                                Project
-                            </a>
-                        </div>
-
-                        <div class="overflow-hidden">
-                            <a
-                                href="#"
-                                class="uppercase tracking-[.06em] underline hover:no-underline sm:text-[calc(72*var(--vw-sm))] text-right w-full"
-                            >
-                                Contact
-                            </a>
-                        </div>
-                    </nav>
-
-                    <!-- Language -->
-                    <a
-                        href="#"
-                        class="inter-bold text-center underline hover:no-underline text-[calc(14*var(--vw))] sm:text-[calc(16*var(--vw-sm))]"
-                    >
-                        UA
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div
-            id="preloader_overplay"
-            class="flex items-center justify-center h-screen w-screen bg-[#C6C6CE] absolute top-0 z-10"
-        >
-            <div id="box" class="bg-[#000000] h-[calc(400*var(--vw))] w-[calc(400*var(--vw))] opacity-0"></div>
-        </div>
-
-        <div class="all_content opacity-0">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Tailwind + GSAP + VW/VH Engine</title>
+      <!-- Tailwind CDN -->
+      <script src="https://cdn.tailwindcss.com"></script>
+      <!-- GSAP CDN -->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+      <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
+      <link href="https://fonts.googleapis.com/css2?family=BBH+Bartle&display=swap" rel="stylesheet" />
+      <link
+         href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+         rel="stylesheet"
+         />
+      <script>
+         tailwind.config = {
+             theme: {
+                 screens: {
+                     xl: { max: "1279px" },
+                     lg: { max: "1023px" },
+                     md: { max: "767px" },
+                     sm: { max: "639px" },
+                 },
+             },
+         };
+      </script>
+      <link
+         href="css/custom.css"
+         rel="stylesheet"
+         />
+   </head>
+   <body class="bg-[#C6C6CE] overflow-x-hidden inter-regular text-black body-main-page">
+      <div class="cursor"></div>
+      <div
+         class="nav-overplay-absolute fixed inset-0 z-30 mix-blend-difference flex items-center justify-center hidden"
+         >
+         <div class="nav-overplay inset-0 z-30 bg-[#C6C6CE] h-[calc(400*var(--vw))] w-[calc(400*var(--vw))]">
             <div
-                class="grid grid-cols-4 fixed z-30 inset-0 mix-blend-difference text-white h-10 header_nav gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:pt-[calc(20*var(--vw-sm))] sm:mb-[calc(28*var(--vw-md))"
-            >
-                <div
-                    class="text-[calc(16*var(--vw))] md:text-[calc(16*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] leading-[calc(18*var(--vw))] md:leading-[calc(18*var(--vw-md))] sm:leading-[calc(12*var(--vw-sm))] roof_studio z-50"
-                >
-                    <div class="overflow-hidden"><div>ROOF</div></div>
-                    <div class="overflow-hidden"><div>STUDIO</div></div>
-                </div>
-
-                <div class="overflow-hidden">
-                    <div class="uppercase">
-                        <a
-                            class="main_link underline hover:no-underline tracking-[.05em] sm:hidden underline-offset-4"
-                            href="#"
-                            >Studio</a
+               class="flex flex-col justify-between h-full text-[calc(14*var(--vw))] gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:pt-[calc(20*var(--vw-sm))] sm:mb-[calc(28*var(--vw-md))"
+               >
+               <!-- Logo -->
+               <div
+                  class="text-[calc(16*var(--vw))] md:text-[calc(16*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] leading-[calc(18*var(--vw))] md:leading-[calc(18*var(--vw-md))] sm:leading-[calc(12*var(--vw-sm))]"
+                  ></div>
+               <!-- Menu -->
+               <nav class="flex flex-col items-center text-center gap-4 w-full nav_item_block">
+                  <div class="overflow-hidden">
+                     <a
+                        href="studio.html"
+                        class="uppercase tracking-[.06em] underline hover:no-underline sm:text-[calc(72*var(--vw-sm))] text-left w-full"
                         >
-                    </div>
-                </div>
-                <div class="overflow-hidden">
-                    <div class="uppercase">
-                        <a
-                            class="main_link underline hover:no-underline tracking-[.05em] sm:hidden underline-offset-4"
-                            href="#"
-                            >Projects</a
+                     Studio
+                     </a>
+                  </div>
+                  <div class="overflow-hidden">
+                     <a
+                        href="/project.html"
+                        class="uppercase tracking-[.06em] underline hover:no-underline sm:text-[calc(72*var(--vw-sm))]"
                         >
-                    </div>
-                </div>
-                <div class="uppercase justify-between flex contact_and_lang sm:flex-col sm:items-end">
-                    <div class="overflow-hidden sm:hidden">
-                        <div>
-                            <a
-                                class="main_link underline hover:no-underline tracking-[.05em] underline-offset-4"
-                                href="#"
-                                >Contact</a
-                            >
-                        </div>
-                    </div>
-                    <div class="overflow-hidden">
-                        <div>
-                            <a
-                                class="main_link inter-bold hover:underline sm:hidden underline hover:no-underline nderline-offset-4 cursor-pointer"
-                                >UA</a
-                            >
-                            <a
-                                href=""
-                                class="menu-toggle relative block w-[calc(24*var(--vw-sm))] h-[calc(12*var(--vw-sm))] z-50 hidden sm:block"
-                            >
-                                <div class="line-1 absolute left-0 top-0 w-full h-[1px] bg-white"></div>
-                                <div class="line-2 absolute left-0 top-[6px] w-[50%] h-[1px] bg-white"></div>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                     Project
+                     </a>
+                  </div>
+                  <div class="overflow-hidden">
+                     <a
+                        href="/contact.html"
+                        class="uppercase tracking-[.06em] underline hover:no-underline sm:text-[calc(72*var(--vw-sm))] text-right w-full"
+                        >
+                     Contact
+                     </a>
+                  </div>
+               </nav>
+               <!-- Language -->
+               <a
+                  href="#"
+                  class="inter-bold text-center underline hover:no-underline text-[calc(14*var(--vw))] sm:text-[calc(16*var(--vw-sm))]"
+                  >
+               UA
+               </a>
             </div>
-
-            <div class="header">
-                <div
-                    data-size
-                    class="grid grid-cols-4 leading-[1] relative z-20 logo text-[calc(307.8*var(--vw))] gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] mt-[calc(50*var(--vw))] sm:mt-[calc(50*var(--vw-sm))]"
-                >
-                    <div class="overflow-hidden">
-                        <div class="uppercase bbh-bartle-regular ml-[calc(-18.3*var(--vw))]">R</div>
-                    </div>
-                    <div class="overflow-hidden">
-                        <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
-                    </div>
-                    <div class="overflow-hidden">
-                        <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
-                    </div>
-                    <div class="overflow-hidden">
-                        <div class="uppercase bbh-bartle-regular ml-[calc(-18*var(--vw))]">F</div>
-                    </div>
-                </div>
-                <div class="grid grid-cols-4 gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))]">
-                    <div
-                        class="video_block relative w-full overflow-hidden col-span-4 video_block opacity-0 z-20 h-screen md:h-[50vh]"
-                    >
-                        <video
-                            id="bgVideo"
-                            class="absolute top-0 left-0 w-full h-full object-cover"
-                            autoplay
-                            muted
-                            loop
-                            playsinline
-                        >
-                            <source src="videos/video_bg.mp4" type="video/mp4" />
-                        </video>
-                    </div>
-                </div>
-            </div>
-
-            <section
-                id="studio"
-                class="h-screen md:h-[50vh] place-items-center grid text-white mix-blend-difference pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))]"
+         </div>
+      </div>
+      <div
+         id="preloader_overplay"
+         class="flex items-center justify-center h-screen w-screen bg-[#C6C6CE] absolute top-0 z-10"
+         >
+         <div id="box" class="bg-[#000000] h-[calc(400*var(--vw))] w-[calc(400*var(--vw))] opacity-0"></div>
+      </div>
+      <div class="all_content opacity-0">
+         <div
+            class="grid grid-cols-4 fixed z-30 inset-0 mix-blend-difference text-white h-10 header_nav gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:pt-[calc(20*var(--vw-sm))] sm:mb-[calc(28*var(--vw-md))"
             >
-                <div class="w-full justify-between flex items-center relative z-10 text-white title_studio">
-                    <div
-                        class="uppercase inter-medium tracking-[-0.02em] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] sm:text-[calc(18*var(--vw-sm))]"
-                    >
-                        studio
-                    </div>
-                    <div
-                        class="inter-regular tracking-[-0.06em] text-[calc(14*var(--vw))] md:text-[calc(16*var(--vw-md))] sm:text-[calc(14*var(--vw-sm))]"
-                    >
-                        Lviv, Ukraine
-                    </div>
-                </div>
-                <div id="cursor-studio"></div>
-                <div class="text-center z-2 self-center">
-                    <div
-                        class="text-[calc(63*var(--vw))] md:text-[calc(63*var(--vw-md))] sm:text-[calc(24*var(--vw-sm))] inter-semibol self-center we_are"
-                    >
-                        We are architecture studio ROOF.<br />
-                        Founded by Le Sauveterre.
-                    </div>
-                </div>
-
-                <div
-                    class="text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(14*var(--vw-sm))] inter-regular tracking-[-0.06em] self-end text-white Est relative"
-                >
-                    Est. 1992
-                </div>
-            </section>
-
-            <section id="projects" class="mt-[calc(600*var(--vw))] sm:mt-[calc(300*var(--vw-sm))]">
-                <div class="title_projects justify-between text-center">
-                    <div
-                        class="mb-[calc(115*var(--vw))] ] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] uppercase inter-medium tracking-[-0.02em] sm:text-[calc(18*var(--vw-sm))] projects_title"
-                    >
-                        Projects
-                    </div>
-                </div>
-
-                <div class="container_custom">
-                    <div class="projects_table">
-                        <div
-                            class="grid grid-cols-4 gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] text-[calc(308*var(--vw))] project_block"
-                        >
-                            <div class="md:col-span-2 sm:col-span-3"></div>
-                            <div
-                                class="uppercase text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] md:hidden sm:hidden"
-                            >
-                                category
-                            </div>
-                            <div
-                                class="uppercase text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                location
-                            </div>
-                            <div
-                                class="uppercase text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                Year
-                            </div>
-                        </div>
-
-                        <!--             project start -->
-                        <div
-                            class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
-                        >
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
-                            >
-                                RIVERFRONT REGENERATION PLAN
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
-                            >
-                                URBAN DESIGN / LANDSCAPE
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                Kyiv<span class="sm:hidden">, Ukraine</span>
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                2019-2024
-                            </div>
-
-                            <div class="preview w-[calc(440*var(--vw))]">
-                                <img src="images/thumb_project_1.jpg" />
-                            </div>
-                        </div>
-                        <!--             project end -->
-
-                        <!--             project start -->
-                        <div
-                            class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
-                        >
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
-                            >
-                                CULTURAL CENTER EXPANSION
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
-                            >
-                                ARCHITECTURE / PUBLIC BUILDINGS
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                Lviv<span class="sm:hidden">, Ukraine</span>
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                2021-2025
-                            </div>
-
-                            <div class="preview w-[calc(440*var(--vw))]">
-                                <img src="images/thumb_project_2.jpg" />
-                            </div>
-                        </div>
-                        <!--             project end -->
-
-                        <!--             project start -->
-                        <div
-                            class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
-                        >
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
-                            >
-                                RESIDENTIAL BLOCK COMPLEX
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
-                            >
-                                ARCHITECTURE / HOUSING
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                Warsaw<span class="sm:hidden">, Poland</span>
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                2018-2023
-                            </div>
-
-                            <div class="preview w-[calc(440*var(--vw))]">
-                                <img src="images/thumb_project_3.jpg" />
-                            </div>
-                        </div>
-                        <!--             project end -->
-
-                        <!--             project start -->
-                        <div
-                            class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
-                        >
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
-                            >
-                                TRANSPORT HUB MASTERPLAN
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
-                            >
-                                INFRASTRUCTURE / URBANISM
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                Berlin<span class="sm:hidden">, Germany</span>
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                2020-2027
-                            </div>
-
-                            <div class="preview w-[calc(440*var(--vw))]">
-                                <img src="images/thumb_project_4.jpg" />
-                            </div>
-                        </div>
-                        <!--             project end -->
-
-                        <!--             project start -->
-                        <div
-                            class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
-                        >
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
-                            >
-                                MIXED-USE WATERFRONT DISTRICT
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
-                            >
-                                URBANISM / DEVELOPMENT
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                Barcelona<span class="sm:hidden">, Spain</span>
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                2017-2022
-                            </div>
-
-                            <div class="preview w-[calc(440*var(--vw))]">
-                                <img src="images/thumb_project_5.jpg" />
-                            </div>
-                        </div>
-                        <!--             project end -->
-
-                        <!--             project start -->
-                        <div
-                            class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
-                        >
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
-                            >
-                                URBAN GREEN CORRIDOR STUDY
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
-                            >
-                                LANDSCAPE / ECOLOGY
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
-                            >
-                                Prague<span class="sm:hidden">, Czech</span>
-                            </div>
-                            <div
-                                class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
-                            >
-                                2022-2026
-                            </div>
-
-                            <div class="preview w-[calc(440*var(--vw))]">
-                                <img src="images/thumb_project_6.jpg" />
-                            </div>
-                        </div>
-                        <!--             project end -->
-                    </div>
-                </div>
-            </section>
-            <section class="clients mt-[calc(500*var(--vw))] sm:mt-[calc(200*var(--vw-sm))]">
-                <div class="container_custom p-[calc(20*var(--vw))]">
-                    <div class="clients_title justify-between">
-                        <div
-                            class="uppercase inter-medium tracking-[-0.02em] mb-[calc(115*var(--vw))] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] sm:text-[calc(18*var(--vw-sm))]"
-                        >
-                            Clients
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-4 gap-[calc(104*var(--vw))]">
-                        <div class="col-span-3 sm:col-span-4">
-                            <div class="clients_block leading-[calc(80*var(--vw))]">
-                                <div>
-                                    <a
-                                        href="#"
-                                        class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
-                                        >SAGA DEVELOPMENT</a
-                                    >
-                                </div>
-
-                                <div>
-                                    <a
-                                        href="#"
-                                        class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
-                                        >LVIV CITY COUNCIL</a
-                                    >
-                                </div>
-
-                                <div>
-                                    <a
-                                        href="#"
-                                        class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
-                                        >UNIT.CITY</a
-                                    >
-                                </div>
-
-                                <div>
-                                    <a
-                                        href="#"
-                                        class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
-                                        >KHORTYTSIA</a
-                                    >
-                                </div>
-
-                                <div>
-                                    <a
-                                        href="#"
-                                        class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
-                                        >NATIONAL RESERVE</a
-                                    >
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            class="col-span-1 text-right text-[calc(14*var(--vw))] md:text-[calc(32*var(--vw))] md:leading-[calc(60*var(--vw))] leading-[calc(30*var(--vw))] sm:hidden"
-                        >
-                            <div class="statistic_block">
-                                <span class="inter-bold tracking-[-0.08em]">340 000 m²</span> built area
-                            </div>
-                            <div class="statistic_block">
-                                <span class="inter-bold tracking-[-0.08em]">12</span> awards
-                            </div>
-                            <div class="statistic_block">
-                                <span class="inter-bold tracking-[-0.08em]">7</span> countries
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section class="awards mt-[calc(400*var(--vw))] sm:mt-[calc(200*var(--vw-sm))]">
-                <div class="container_custom p-[calc(20*var(--vw))]">
-                    <div class="title justify-between awards_title">
-                        <div
-                            class="uppercase inter-medium tracking-[-0.02em] mb-[calc(115*var(--vw))] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] sm:text-[calc(18*var(--vw-sm))]"
-                        >
-                            Awards
-                        </div>
-                    </div>
-
-                    <!-- 2026 -->
-                    <div
-                        class="grid award_and_year grid-cols-4 border-t border-black table_stroke gap-[calc(104*var(--vw))]"
-                    >
-                        <div class="year col-span-1">
-                            <div class="-rotate-90 text-[calc(500*var(--vw))] -mt-[calc(16*var(--vw))]">26</div>
-                        </div>
-
-                        <div class="awards_block col-span-3">
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">EU Mies Award</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">World Architecture Festival</div>
-                                <div class="award_st uppercase">Finalist</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">Architizer A+ Awards</div>
-                                <div class="award_st uppercase">Special Mention</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2025 -->
-                    <div class="grid grid-cols-4 border-t border-black table_stroke gap-[calc(104*var(--vw))]">
-                        <div class="year col-span-1">
-                            <div class="-rotate-90 text-[calc(500*var(--vw))] -mt-[calc(21*var(--vw))]">25</div>
-                        </div>
-
-                        <div class="awards_block col-span-3">
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">EU Mies Award</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">World Architecture Festival</div>
-                                <div class="award_st uppercase">Finalist</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">Dezeen Awards</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">ArchDaily Building of the Year</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">AZ Awards</div>
-                                <div class="award_st uppercase">Merit Award</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2024 -->
-                    <div class="grid grid-cols-4 border-t border-black table_stroke gap-[calc(104*var(--vw))]">
-                        <div class="year col-span-1">
-                            <div class="-rotate-90 text-[calc(500*var(--vw))] mt-[calc(2*var(--vw))]">24</div>
-                        </div>
-
-                        <div class="awards_block col-span-3">
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">Architizer A+ Awards</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">Architecture MasterPrize</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">International Architecture Awards</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">German Design Award</div>
-                                <div class="award_st uppercase">Special Mention</div>
-                            </div>
-
-                            <div
-                                class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))]"
-                            >
-                                <div class="award_name">ICONIC Awards</div>
-                                <div class="award_st uppercase">Winner</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section class="contacts">
-                <div
-                    class="container_custom p-[calc(20*var(--vw))] mt-[calc(100*var(--vw))] sm:mt-[calc(100*var(--vw-sm))]"
-                >
-                    <div class="title justify-between">
-                        <div
-                            class="text-[calc(32*var(--vw))] mb-[calc(115*var(--vw))] uppercase inter-medium tracking-[-0.02em] sm:text-[calc(18*var(--vw-sm))] contacts_title"
-                        >
-                            Contacts
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-4 leading-[24px] grid-flow-row auto-rows-max gap-[calc(104*var(--vw))]">
-                        <div class="contact_block col-span-2">
-                            <div class="mb-[calc(50*var(--vw))]">
-                                <label
-                                    class="tracking-[-0.08em] text-[calc(78*var(--vw))] sm:text-[calc(25*var(--vw-sm))]"
-                                    >Your Name: &nbsp;</label
-                                >
-                            </div>
-
-                            <input
-                                type="text"
-                                name="Name"
-                                class="w-full border-b border-black bg-transparent focus:outline-none pb-[calc(25*var(--vw))] text-[calc(14*var(--vw))] sm:text-[calc(12*var(--vw-sm))] md:text-[calc(14*var(--vw-md))] inter-regular"
-                                placeholder="Enter your name"
-                            />
-                        </div>
-
-                        <div class="contact_block col-span-2">
-                            <div class="mb-[calc(50*var(--vw))]">
-                                <label
-                                    class="tracking-[-0.08em] text-[calc(78*var(--vw))] sm:text-[calc(25*var(--vw-sm))]"
-                                    >Your Email: &nbsp;</label
-                                >
-                            </div>
-                            <input
-                                type="text"
-                                name="Name"
-                                class="w-full border-b border-black bg-transparent focus:outline-none pb-[calc(25*var(--vw))] text-[calc(14*var(--vw))] sm:text-[calc(12*var(--vw-sm))] md:text-[calc(14*var(--vw-md))] inter-regular"
-                                placeholder="Enter your email"
-                            />
-                        </div>
-
-                        <div></div>
-                        <div class="col-span-3 sm:col-span-4 md:col-span-4 mt-[calc(25*var(--vw))]">
-                            <div class="contact_block col-span-2 mt-[calc(89*var(--vw))]">
-                                <div class="mb-[calc(50*var(--vw))]">
-                                    <label
-                                        class="tracking-[-0.08em] text-[calc(78*var(--vw))] sm:text-[calc(25*var(--vw-sm))]"
-                                        >Tell us about your project: &nbsp;</label
-                                    >
-                                </div>
-                                <textarea
-                                    type="text"
-                                    name="Name"
-                                    class="w-full border-b border-black bg-transparent focus:outline-none pb-[calc(100*var(--vw))] text-[calc(14*var(--vw))] sm:text-[calc(12*var(--vw-sm))] md:text-[calc(14*var(--vw-md))] inter-regular"
-                                    placeholder="Tell us about your project"
-                                ></textarea>
-                            </div>
-
-                            <div class="col-span-4 text-right mt-[calc(100*var(--vw))]">
-                                <a
-                                    href=""
-                                    class="uppercase text-[calc(89*var(--vw))] tracking-[-0.08em] underline hover:no-underline underline-offset-4 send_bt"
-                                    >Send</a
-                                >
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <div
-                class="grid grid-cols-4 leading-[1] relative z-20 logo_footer text-[calc(307.8*var(--vw))] gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] mt-[calc(300*var(--vw))] sm:mt-[calc(50*var(--vw-sm))]"
-            >
-                <div class="overflow-hidden">
-                    <div class="uppercase bbh-bartle-regular ml-[calc(-18.3*var(--vw))]">R</div>
-                </div>
-                <div class="overflow-hidden">
-                    <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
-                </div>
-                <div class="overflow-hidden">
-                    <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
-                </div>
-                <div class="overflow-hidden">
-                    <div class="uppercase bbh-bartle-regular ml-[calc(-18*var(--vw))]">F</div>
-                </div>
+               class="text-[calc(16*var(--vw))] md:text-[calc(16*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] leading-[calc(18*var(--vw))] md:leading-[calc(18*var(--vw-md))] sm:leading-[calc(12*var(--vw-sm))] roof_studio z-50"
+               >
+               <a href="index.html">
+               <div class="overflow-hidden">
+                  <div>ROOF</div>
+               </div>
+               <div class="overflow-hidden">
+                  <div>STUDIO</div>
+               </div>
 
-                <div
-                    class="col-span-4 text-[calc(18*var(--vw))] sm:text-[calc(12*var(--vw-sm))] text-center mt-[calc(20*var(--vw))]"
-                >
-                    ROOF ©<br />2026 All rights reserved
-                </div>
+               </a>
             </div>
-        </div>
+            <div class="overflow-hidden">
+               <div class="uppercase">
+                  <a
+                     class="main_link underline hover:no-underline tracking-[.05em] sm:hidden underline-offset-4"
+                     href="studio.html"
+                     >Studio</a
+                     >
+               </div>
+            </div>
+            <div class="overflow-hidden">
+               <div class="uppercase">
+                  <a
+                     class="main_link underline hover:no-underline tracking-[.05em] sm:hidden underline-offset-4"
+                     href="projects.html"
+                     >Projects</a
+                     >
+               </div>
+            </div>
+            <div class="uppercase justify-between flex contact_and_lang sm:flex-col sm:items-end">
+               <div class="overflow-hidden sm:hidden">
+                  <div>
+                     <a
+                        class="main_link underline hover:no-underline tracking-[.05em] underline-offset-4"
+                        href="contact.html"
+                        >Contact</a
+                        >
+                  </div>
+               </div>
+               <div class="overflow-hidden">
+                  <div>
+                     <a
+                        class="main_link inter-bold hover:underline sm:hidden underline hover:no-underline nderline-offset-4 cursor-pointer"
+                        >UA</a
+                        >
+                     <a
+                        href=""
+                        class="menu-toggle relative block w-[calc(24*var(--vw-sm))] h-[calc(12*var(--vw-sm))] z-50 hidden sm:block"
+                        >
+                        <div class="line-1 absolute left-0 top-0 w-full h-[1px] bg-white"></div>
+                        <div class="line-2 absolute left-0 top-[6px] w-[50%] h-[1px] bg-white"></div>
+                     </a>
+                  </div>
+               </div>
+            </div>
+         </div>
+         <div class="header">
+            <div
+               data-size
+               class="grid grid-cols-4 leading-[1] relative z-20 logo text-[calc(307.8*var(--vw))] gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] mt-[calc(50*var(--vw))] sm:mt-[calc(50*var(--vw-sm))]"
+               >
+               <div class="overflow-hidden">
+                  <div class="uppercase bbh-bartle-regular ml-[calc(-18.3*var(--vw))]">R</div>
+               </div>
+               <div class="overflow-hidden">
+                  <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
+               </div>
+               <div class="overflow-hidden">
+                  <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
+               </div>
+               <div class="overflow-hidden">
+                  <div class="uppercase bbh-bartle-regular ml-[calc(-18*var(--vw))]">F</div>
+               </div>
+            </div>
+            <div class="grid grid-cols-4 gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))]">
+               <div
+                  class="video_block relative w-full overflow-hidden col-span-4 video_block opacity-0 z-20 h-screen md:h-[50vh]"
+                  >
+                  <video
+                     id="bgVideo"
+                     class="absolute top-0 left-0 w-full h-full object-cover"
+                     autoplay
+                     muted
+                     loop
+                     playsinline
+                     >
+                     <source src="videos/video_bg.mp4" type="video/mp4" />
+                  </video>
+               </div>
+            </div>
+         </div>
+         <section
+            id="studio"
+            class="h-screen md:h-[50vh] place-items-center grid text-white mix-blend-difference pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))]"
+            >
+            <div class="w-full justify-between flex items-center relative z-10 text-white title_studio">
+               <div
+                  class="uppercase inter-medium tracking-[-0.02em] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] sm:text-[calc(18*var(--vw-sm))]"
+                  >
+                  studio
+               </div>
+               <div
+                  class="inter-regular tracking-[-0.06em] text-[calc(14*var(--vw))] md:text-[calc(16*var(--vw-md))] sm:text-[calc(14*var(--vw-sm))]"
+                  >
+                  Lviv, Ukraine
+               </div>
+            </div>
+            <div id="cursor-studio"></div>
+            <div class="text-center z-2 self-center">
+               <div
+                  class="text-[calc(63*var(--vw))] md:text-[calc(63*var(--vw-md))] sm:text-[calc(24*var(--vw-sm))] inter-semibol self-center we_are"
+                  >
+                  We are architecture studio ROOF.<br />
+                  Founded by Le Sauveterre.
+               </div>
+            </div>
+            <div
+               class="text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(14*var(--vw-sm))] inter-regular tracking-[-0.06em] self-end text-white Est relative"
+               >
+               Est. 1992
+            </div>
+         </section>
+         <section id="projects" class="mt-[calc(600*var(--vw))] sm:mt-[calc(100*var(--vw-sm))]">
+            <div class="title_projects justify-between text-center">
+               <div
+                  class="mb-[calc(115*var(--vw))] md:mb-[calc(100*var(--vw-md))] sm:mb-[calc(50*var(--vw-sm))] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] uppercase inter-medium tracking-[-0.02em] sm:text-[calc(18*var(--vw-sm))] projects_title"
+                  >
+                  Projects
+               </div>
+            </div>
+            <div class="container_custom">
+               <div class="projects_table">
+                  <div
+                     class="grid grid-cols-4 gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] text-[calc(308*var(--vw))] project_block"
+                     >
+                     <div class="md:col-span-2 sm:col-span-3"></div>
+                     <div
+                        class="uppercase text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] md:hidden sm:hidden"
+                        >
+                        category
+                     </div>
+                     <div
+                        class="uppercase text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
+                        >
+                        location
+                     </div>
+                     <div
+                        class="uppercase text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
+                        >
+                        Year
+                     </div>
+                  </div>
 
-        <script>
-            function lockScroll() {
-                const scrollY = window.scrollY;
-                document.body.style.top = `-${scrollY}px`;
-                document.body.dataset.scrollY = scrollY;
-                document.body.classList.add("no-scroll");
-            }
+                  <!--             project start -->
+                  <div
+                     class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
+                     >
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
+                        >
+                        CULTURAL CENTER EXPANSION
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
+                        >
+                        ARCHITECTURE / PUBLIC BUILDINGS
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
+                        >
+                        Lviv<span class="sm:hidden">, Ukraine</span>
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
+                        >
+                        2021-2025
+                     </div>
+                     <div class="preview w-[calc(440*var(--vw))]">
+                        <img src="images/thumb_project_2.jpg" />
+                     </div>
+                  </div>
+                  <!--             project end -->
+                  <!--             project start -->
+                  <div
+                     class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
+                     >
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
+                        >
+                        RESIDENTIAL BLOCK COMPLEX
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
+                        >
+                        ARCHITECTURE / HOUSING
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
+                        >
+                        Warsaw<span class="sm:hidden">, Poland</span>
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
+                        >
+                        2018-2023
+                     </div>
+                     <div class="preview w-[calc(440*var(--vw))]">
+                        <img src="images/thumb_project_3.jpg" />
+                     </div>
+                  </div>
+                  <!--             project end -->
+                  <!--             project start -->
+                  <div
+                     class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
+                     >
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
+                        >
+                        TRANSPORT HUB MASTERPLAN
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
+                        >
+                        INFRASTRUCTURE / URBANISM
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
+                        >
+                        Berlin<span class="sm:hidden">, Germany</span>
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
+                        >
+                        2020-2027
+                     </div>
+                     <div class="preview w-[calc(440*var(--vw))]">
+                        <img src="images/thumb_project_4.jpg" />
+                     </div>
+                  </div>
+                  <!--             project end -->
+                  <!--             project start -->
+                  <div
+                     class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
+                     >
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
+                        >
+                        MIXED-USE WATERFRONT DISTRICT
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
+                        >
+                        URBANISM / DEVELOPMENT
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
+                        >
+                        Barcelona<span class="sm:hidden">, Spain</span>
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
+                        >
+                        2017-2022
+                     </div>
+                     <div class="preview w-[calc(440*var(--vw))]">
+                        <img src="images/thumb_project_5.jpg" />
+                     </div>
+                  </div>
+                  <!--             project end -->
+                  <!--             project start -->
+                  <div
+                     class="grid grid-cols-4 border-t border-black table_stroke hover:bg-black hover:text-white transition-all duration-400 ease-in-out gap-[calc(104*var(--vw))] pt-[calc(10*var(--vw))] pb-[calc(10*var(--vw))] p-[calc(20*var(--vw))] cursor-pointer project_block"
+                     >
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:col-span-2 sm:col-span-3"
+                        >
+                        URBAN GREEN CORRIDOR STUDY
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] md:hidden sm:hidden"
+                        >
+                        LANDSCAPE / ECOLOGY
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))]"
+                        >
+                        Prague<span class="sm:hidden">, Czech</span>
+                     </div>
+                     <div
+                        class="uppercase tracking-[0.10em] text-[calc(14*var(--vw))] md:text-[calc(14*var(--vw-md))] sm:text-[calc(12*var(--vw-sm))] sm:hidden"
+                        >
+                        2022-2026
+                     </div>
+                     <div class="preview w-[calc(440*var(--vw))]">
+                        <img src="images/thumb_project_6.jpg" />
+                     </div>
+                  </div>
+                  <!--             project end -->
+               </div>
+            </div>
+         </section>
+         <section class="clients mt-[calc(500*var(--vw))] sm:mt-[calc(100*var(--vw-sm))]">
+            <div class="container_custom p-[calc(20*var(--vw))]">
+               <div class="clients_title justify-between">
+                  <div
+                     class="uppercase inter-medium tracking-[-0.02em] mb-[calc(115*var(--vw))] md:mb-[calc(100*var(--vw-md))] sm:mb-[calc(50*var(--vw-sm))] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] sm:text-[calc(18*var(--vw-sm))]"
+                     >
+                     Clients
+                  </div>
+               </div>
+               <div class="grid grid-cols-4 gap-[calc(104*var(--vw))]">
+                  <div class="col-span-3 sm:col-span-4">
+                     <div class="clients_block leading-[1.2]">
+                        <div>
+                           <a
+                              href="#"
+                              class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
+                              >SAGA DEVELOPMENT</a
+                              >
+                        </div>
+                        <div>
+                           <a
+                              href="#"
+                              class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
+                              >LVIV CITY COUNCIL</a
+                              >
+                        </div>
+                        <div>
+                           <a
+                              href="#"
+                              class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
+                              >UNIT.CITY</a
+                              >
+                        </div>
+                        <div>
+                           <a
+                              href="#"
+                              class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
+                              >KHORTYTSIA</a
+                              >
+                        </div>
+                        <div>
+                           <a
+                              href="#"
+                              class="hover:underline inter-medium tracking-[-0.06em] text-[calc(89*var(--vw))] md:text-[calc(62*var(--vw-md))] sm:text-[calc(30*var(--vw-sm))] underline hover:no-underline underline-offset-4"
+                              >NATIONAL RESERVE</a
+                              >
+                        </div>
+                     </div>
+                  </div>
+                  <div
+                     class="col-span-1 text-right text-[calc(14*var(--vw))] md:text-[calc(32*var(--vw))] md:leading-[calc(60*var(--vw))] leading-[calc(30*var(--vw))] sm:hidden"
+                     >
+                     <div class="statistic_block">
+                        <span class="inter-bold tracking-[-0.08em]">340 000 m²</span> built area
+                     </div>
+                     <div class="statistic_block">
+                        <span class="inter-bold tracking-[-0.08em]">12</span> awards
+                     </div>
+                     <div class="statistic_block">
+                        <span class="inter-bold tracking-[-0.08em]">7</span> countries
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </section>
+         <section class="awards mt-[calc(400*var(--vw))] sm:mt-[calc(100*var(--vw-sm))]">
+            <div class="container_custom p-[calc(20*var(--vw))]">
+               <div class="title justify-between awards_title">
+                  <div
+                     class="uppercase inter-medium tracking-[-0.02em] mb-[calc(115*var(--vw))] md:mb-[calc(100*var(--vw-md))] sm:mb-[calc(50*var(--vw-sm))] text-[calc(32*var(--vw))] md:text-[calc(32*var(--vw-md))] sm:text-[calc(18*var(--vw-sm))]"
+                     >
+                     Awards
+                  </div>
+               </div>
+               <!-- 2026 -->
+               <div
+                  class="grid award_and_year grid-cols-4 border-t border-black table_stroke gap-[calc(104*var(--vw))]"
+                  >
+                  <div class="year col-span-1">
+                     <div class="-rotate-90 text-[calc(500*var(--vw))] -mt-[calc(16*var(--vw))]">26</div>
+                  </div>
+                  <div class="awards_block col-span-3">
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">EU Mies Award</div>
+                        <div class="award_st ">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">World Architecture Festival</div>
+                        <div class="award_st uppercase">Finalist</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">Architizer A+ Awards</div>
+                        <div class="award_st uppercase">Special Mention</div>
+                     </div>
+                  </div>
+               </div>
+               <!-- 2025 -->
+               <div class="grid grid-cols-4 border-t border-black table_stroke gap-[calc(104*var(--vw))]">
+                  <div class="year col-span-1">
+                     <div class="-rotate-90 text-[calc(500*var(--vw))] -mt-[calc(21*var(--vw))]">25</div>
+                  </div>
+                  <div class="awards_block col-span-3">
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">EU Mies Award</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">World Architecture Festival</div>
+                        <div class="award_st uppercase">Finalist</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">Dezeen Awards</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">ArchDaily Building of the Year</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">AZ Awards</div>
+                        <div class="award_st uppercase">Merit Award</div>
+                     </div>
+                  </div>
+               </div>
+               <!-- 2024 -->
+               <div class="grid grid-cols-4 border-t border-black table_stroke gap-[calc(104*var(--vw))]">
+                  <div class="year col-span-1">
+                     <div class="-rotate-90 text-[calc(500*var(--vw))] mt-[calc(2*var(--vw))]">24</div>
+                  </div>
+                  <div class="awards_block col-span-3">
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">Architizer A+ Awards</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">Architecture MasterPrize</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">International Architecture Awards</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">German Design Award</div>
+                        <div class="award_st uppercase">Special Mention</div>
+                     </div>
+                     <div
+                        class="award_block flex justify-between items-center py-[calc(5*var(--vw))] border-t border-black text-[calc(24*var(--vw))] md:text-[calc(24*var(--vw-md))] uppercase"
+                        >
+                        <div class="award_name">ICONIC Awards</div>
+                        <div class="award_st uppercase">Winner</div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </section>
+         <section class="contacts">
+            <div
+               class="container_custom p-[calc(20*var(--vw))] mt-[calc(100*var(--vw))] sm:mt-[calc(100*var(--vw-sm))]"
+               >
+               <div class="title justify-between">
+                  <div
+                     class="text-[calc(32*var(--vw))] mb-[calc(115*var(--vw))] md:mb-[calc(100*var(--vw-md))] sm:mb-[calc(50*var(--vw-sm))] uppercase inter-medium tracking-[-0.02em] sm:text-[calc(18*var(--vw-sm))] contacts_title"
+                     >
+                     Contacts
+                  </div>
+               </div>
+               <div class="grid grid-cols-4 leading-[24px] grid-flow-row auto-rows-max gap-[calc(104*var(--vw))]">
+                  <div class="contact_block col-span-2  sm:col-span-4 ">
+                     <div class="mb-[calc(50*var(--vw))]">
+                        <label
+                           class="tracking-[-0.08em] text-[calc(78*var(--vw))] sm:text-[calc(25*var(--vw-sm))]"
+                           >Your Name: &nbsp;</label
+                           >
+                     </div>
+                     <input
+                        type="text"
+                        name="Name"
+                        class="w-full border-b border-black bg-transparent focus:outline-none pb-[calc(25*var(--vw))] text-[calc(14*var(--vw))] sm:text-[calc(12*var(--vw-sm))] md:text-[calc(14*var(--vw-md))] inter-regular"
+                        placeholder="Enter your name"
+                        />
+                  </div>
+                  <div class="contact_block col-span-2 sm:col-span-4 sm:mt-[calc(89*var(--vw))]">
+                     <div class="mb-[calc(50*var(--vw))]">
+                        <label
+                           class="tracking-[-0.08em] text-[calc(78*var(--vw))] sm:text-[calc(25*var(--vw-sm))]"
+                           >Your Email: &nbsp;</label
+                           >
+                     </div>
+                     <input
+                        type="text"
+                        name="Name"
+                        class="w-full border-b border-black bg-transparent focus:outline-none pb-[calc(25*var(--vw))] text-[calc(14*var(--vw))] sm:text-[calc(12*var(--vw-sm))] md:text-[calc(14*var(--vw-md))] inter-regular"
+                        placeholder="Enter your email"
+                        />
+                  </div>
+                  <div class="sm:hidden"></div>
+                  <div class="col-span-3 sm:col-span-4 md:col-span-4 ">
+                     <div class="contact_block col-span-2 mt-[calc(89*var(--vw))] sm:mt-[calc(89*var(--vw))]">
+                        <div class="mb-[calc(50*var(--vw))]">
+                           <label
+                              class="tracking-[-0.08em] text-[calc(78*var(--vw))] sm:text-[calc(25*var(--vw-sm))]"
+                              >Tell us about your project: &nbsp;</label
+                              >
+                        </div>
+                        <textarea
+                           type="text"
+                           name="Name"
+                           class="w-full border-b border-black bg-transparent focus:outline-none pb-[calc(100*var(--vw))] text-[calc(14*var(--vw))] sm:text-[calc(12*var(--vw-sm))] md:text-[calc(14*var(--vw-md))] inter-regular"
+                           placeholder="Tell us about your project"
+                           ></textarea>
+                     </div>
+                     <div class="col-span-4 text-right mt-[calc(100*var(--vw))]">
+                        <a
+                           href=""
+                           class="uppercase text-[calc(89*var(--vw))] sm:text-[calc(39*var(--vw-sm))] tracking-[-0.08em] underline hover:no-underline underline-offset-4 send_bt"
+                           >Send</a
+                           >
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </section>
+         <div
+            class="grid grid-cols-4 leading-[1] relative z-20 logo_footer text-[calc(307.8*var(--vw))] gap-[calc(104*var(--vw))] p-[calc(20*var(--vw))] mt-[calc(300*var(--vw))] sm:mt-[calc(100*var(--vw-sm))]"
+            >
+            <div class="overflow-hidden">
+               <div class="uppercase bbh-bartle-regular ml-[calc(-18.3*var(--vw))]">R</div>
+            </div>
+            <div class="overflow-hidden">
+               <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
+            </div>
+            <div class="overflow-hidden">
+               <div class="uppercase bbh-bartle-regular ml-[calc(-8*var(--vw))]">O</div>
+            </div>
+            <div class="overflow-hidden">
+               <div class="uppercase bbh-bartle-regular ml-[calc(-18*var(--vw))]">F</div>
+            </div>
+            <div
+               class="col-span-4 text-[calc(18*var(--vw))] sm:text-[calc(12*var(--vw-sm))] text-center mt-[calc(20*var(--vw))]"
+               >
+               ROOF ©<br />2026 All rights reserved
+            </div>
+         </div>
+      </div>
 
-            function unlockScroll() {
-                const scrollY = document.body.dataset.scrollY || 0;
-                document.body.classList.remove("no-scroll");
-                document.body.style.top = "";
-                window.scrollTo(0, parseInt(scrollY));
-            }
-        </script>
-
-        <script>
-            let lenis;
-            let shouldStop = document.body.classList.contains("no-scroll");
-
-            document.addEventListener("DOMContentLoaded", () => {
-                lenis = new Lenis({
-                    smooth: true,
-                    lerp: 0.05,
-                });
-
-                if (shouldStop) {
-                    lenis.stop();
-                } else {
-                    lenis.start();
-                }
-
-                lenis.on("scroll", ScrollTrigger.update);
-                gsap.ticker.add((time) => {
-                    lenis.raf(time * 1000);
-                });
-                gsap.ticker.lagSmoothing(0);
-                ScrollTrigger.refresh();
-            });
-
-            const observer = new MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                    if (mutation.attributeName === "class") {
-                        shouldStop = document.body.classList.contains("no-scroll");
-                        if (lenis) {
-                            shouldStop ? lenis.stop() : lenis.start();
-                        }
-                    }
-                });
-            });
-
-            observer.observe(document.body, {
-                attributes: true,
-                attributeFilter: ["class"],
-            });
-        </script>
-        <script src="js/menu_mobile.js"></script>
-
-        <script src="js/gsap_preloader.js"></script>
-
-        <script src="js/portfolio_hover.js"></script>
-
-        <script>
-            if (window.innerWidth >= 1000) {
-                const desktopScripts = [
-                    "js/studio_section_interaction.js",
-                    "js/scroll_animation.js",
-                ];
-                desktopScripts.forEach((src) => {
-                    const script = document.createElement("script");
-                    script.src = src;
-                    script.async = true;
-                    document.body.appendChild(script);
-                });
-            }
-        </script>
-    </body>
+      <script src="js/menu_mobile.js"></script>
+      <script src="js/gsap_preloader.js"></script>
+      <script src="js/portfolio_hover.js"></script>
+      <script src="js/custom.js"></script>
+      <script>
+         if (window.innerWidth >= 1000) {
+             const desktopScripts = [
+                 "js/studio_section_interaction.js",
+                 "js/scroll_animation.js",
+             ];
+             desktopScripts.forEach((src) => {
+                 const script = document.createElement("script");
+                 script.src = src;
+                 script.async = true;
+                 document.body.appendChild(script);
+             });
+         }
+      </script>
+   </body>
 </html>
