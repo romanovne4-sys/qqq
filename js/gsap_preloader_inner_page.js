@@ -37,36 +37,27 @@ title_inner_page.to('.all_content', {
 
 
 
+
+
+
+
+
+
 .from('.title-inner-page', {
   opacity: 0,
 
-  duration: 2,
+  duration: 0.5,
   filter: "blur(5px)",
   ease: "power4.out"
 },"-=0.4")
 
 
+.from('.content_inner_page', {
 
-const preloader_about_time_line = gsap.timeline();
-
-gsap.set('.text-about', {
-
-  filter: "blur(5px)",
-
-});
-
-
-
-
-
-preloader_about_time_line.to('.text-about', {
-  delay:1.5,
-  opacity: 1,
+  opacity: 0,
   duration: 2,
-  filter: "blur(0px)",
+  filter: "blur(50px)",
   ease: "power4.out"
-}, "")
-
-
+},"-=0.2")
 
 });

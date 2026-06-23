@@ -1,6 +1,6 @@
 :root {
 --vw: calc(100vw / 1880);
---vw-md: calc(100vw / 1024);
+--vw-md: calc(100vw / 744);
 --vw-sm: calc(100vw / 440);
 }
 body.no-scroll {
